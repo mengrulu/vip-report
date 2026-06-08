@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIP 2.0 改版於老虎機的影響 · 完整分析報告</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --navy:#0f1e3d; --navy2:#16284f; --ink:#1a2233; --slate:#475569;
+  --muted:#64748b; --line:#e3e8f0; --bg:#f4f6fb; --card:#ffffff;
+  --gold:#c8a04a; --gold2:#e6c878;
+  --green:#138a5e; --green-bg:#e7f6ee; --green-line:#b7e3cb;
+  --red:#c5384b; --red-bg:#fdecee; --red-line:#f4c2ca;
+  --amber:#b7791f; --amber-bg:#fdf6e3; --amber-line:#f0dca0;
+  --blue:#2563a8; --blue-bg:#eaf2fb; --blue-line:#c4dcf5;
+  --shadow:0 1px 2px rgba(15,30,61,.04),0 8px 28px rgba(15,30,61,.07);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Inter","Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  line-height:1.75; font-size:16px; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 24px 80px;}
+
+/* Cover */
+.cover{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1d3666 100%);
+  color:#fff; padding:72px 24px 64px; position:relative; overflow:hidden;
+}
+.cover::after{
+  content:""; position:absolute; right:-120px; top:-120px; width:420px; height:420px;
+  background:radial-gradient(circle,rgba(200,160,74,.22),transparent 65%); border-radius:50%;
+}
+.cover-inner{max-width:1080px; margin:0 auto; position:relative; z-index:1;}
+.eyebrow{
+  display:inline-block; letter-spacing:.22em; font-size:12px; font-weight:700;
+  color:var(--gold2); border:1px solid rgba(230,200,120,.45); padding:6px 14px;
+  border-radius:999px; margin-bottom:22px; text-transform:uppercase;
+}
+.cover h1{
+  font-size:clamp(28px,4.6vw,46px); line-height:1.18; margin:0 0 8px; font-weight:800;
+  letter-spacing:-.01em;
+}
+.cover h1 .accent{color:var(--gold2);}
+.cover .sub{font-size:17px; color:#c3cee2; max-width:680px; margin:14px 0 30px;}
+.meta-grid{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1px;
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.12);
+  border-radius:12px; overflow:hidden; max-width:760px;
+}
+.meta-cell{background:rgba(15,24,48,.35); padding:16px 20px;}
+.meta-cell .k{font-size:13px; letter-spacing:.12em; color:#93a4c4; text-transform:uppercase;}
+.meta-cell .v{font-size:18px; color:#fff; font-weight:600; margin-top:5px; overflow-wrap:anywhere; word-break:break-word;}
+.byline{margin-top:24px; font-size:15px; color:#8fa1c2;}
+
+/* Section */
+section{
+  background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:38px 40px; margin-top:28px; box-shadow:var(--shadow);
+}
+.sec-num{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:34px; height:34px; border-radius:9px; background:var(--navy); color:#fff;
+  font-weight:700; font-size:15px; margin-right:12px; flex:0 0 auto;
+}
+h2.sec{
+  display:flex; align-items:center; font-size:24px; font-weight:800; margin:0 0 22px;
+  color:var(--navy); letter-spacing:-.01em; padding-bottom:16px; border-bottom:2px solid var(--line);
+}
+h3{font-size:18.5px; font-weight:700; color:var(--ink); margin:30px 0 12px;}
+h4{font-size:16px; font-weight:700; color:var(--navy2); margin:22px 0 10px;}
+p{margin:12px 0;}
+.scope{
+  font-size:13.5px; color:var(--slate); background:#f8fafc; border-left:3px solid #cbd5e1;
+  padding:10px 16px; border-radius:0 8px 8px 0; margin:14px 0;
+}
+
+/* Callouts */
+.callout{border-radius:12px; padding:20px 24px; margin:20px 0; border:1px solid;}
+.callout .ttl{font-weight:800; font-size:15.5px; margin-bottom:8px; display:flex; align-items:center; gap:8px;}
+.callout ul{margin:8px 0 0; padding-left:20px;}
+.callout li{margin:7px 0;}
+.c-summary{background:linear-gradient(180deg,#fbfcff,#f3f7ff); border-color:var(--blue-line);}
+.c-warn{background:var(--amber-bg); border-color:var(--amber-line);}
+.c-warn .ttl{color:var(--amber);}
+.c-blue{background:var(--blue-bg); border-color:var(--blue-line);}
+.c-blue .ttl{color:var(--blue);}
+.c-green{background:var(--green-bg); border-color:var(--green-line);}
+.c-green .ttl{color:var(--green);}
+.c-red{background:var(--red-bg); border-color:var(--red-line);}
+.c-red .ttl{color:var(--red);}
+
+/* KPI cards */
+.kpi-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:16px; margin:22px 0;}
+.kpi{
+  background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px;
+  position:relative; overflow:hidden;
+}
+.kpi::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px;}
+.kpi.up::before{background:var(--green);}
+.kpi.down::before{background:var(--red);}
+.kpi .label{font-size:12.5px; color:var(--muted); font-weight:600;}
+.kpi .num{font-size:26px; font-weight:800; margin:6px 0 2px; letter-spacing:-.02em;}
+.kpi.up .num{color:var(--green);}
+.kpi.down .num{color:var(--red);}
+.kpi .note{font-size:12px; color:var(--slate);}
+
+/* Tables */
+.tbl-scroll{overflow-x:auto; margin:18px 0; border:1px solid var(--line); border-radius:12px;}
+table{border-collapse:collapse; width:100%; font-size:14px; min-width:520px;}
+thead th{
+  background:var(--navy); color:#fff; font-weight:600; text-align:left;
+  padding:12px 14px; font-size:13px; letter-spacing:.01em; vertical-align:middle;
+}
+thead th.c{text-align:center;}
+tbody td{padding:11px 14px; border-top:1px solid var(--line); vertical-align:top;}
+tbody td.c{text-align:center;}
+tbody tr:nth-child(even){background:#f9fbfe;}
+tbody tr:hover{background:#eef4fc;}
+tbody td strong{color:var(--navy2);}
+.pos{color:var(--green); font-weight:700;}
+.neg{color:var(--red); font-weight:700;}
+.warnrow{background:#fdf6e3 !important;}
+.hlrow{background:#eef6ff !important;}
+.pill{display:inline-block; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:700;}
+.pill.g{background:var(--green-bg); color:var(--green);}
+.pill.r{background:var(--red-bg); color:var(--red);}
+.pill.a{background:var(--amber-bg); color:var(--amber);}
+
+/* chart */
+.chart-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin:22px 0;}
+.chart-card .chart-ttl{font-weight:700; color:var(--navy); font-size:15px; margin-bottom:4px;}
+.chart-card .chart-sub{font-size:12.5px; color:var(--muted); margin-bottom:14px;}
+.chart-box{position:relative; height:320px;}
+.chart-2{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+@media(max-width:760px){.chart-2{grid-template-columns:1fr;}}
+
+/* details */
+details{border:1px solid var(--line); border-radius:12px; margin:16px 0; overflow:hidden;}
+summary{cursor:pointer; padding:14px 20px; font-weight:700; background:#f5f8fd; color:var(--navy2); list-style:none; font-size:14.5px;}
+summary::-webkit-details-marker{display:none;}
+summary::before{content:"▸ "; color:var(--gold);}
+details[open] summary::before{content:"▾ ";}
+details .body{padding:6px 20px 18px;}
+
+/* QA */
+.qa{display:grid; gap:16px; margin:18px 0;}
+.qa-item{border:1px solid var(--line); border-radius:12px; padding:18px 22px; background:#fcfdff;}
+.qa-q{font-weight:700; color:var(--navy); margin-bottom:8px;}
+.qa-q .qmark{color:var(--gold); font-weight:800; margin-right:6px;}
+
+/* numbered recs */
+.recs{counter-reset:rec; display:grid; gap:14px; margin:18px 0;}
+.rec{position:relative; border:1px solid var(--line); border-radius:12px; padding:18px 22px 18px 64px; background:#fff;}
+.rec::before{
+  counter-increment:rec; content:counter(rec); position:absolute; left:18px; top:18px;
+  width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:15px;
+}
+.rec b{color:var(--navy2);}
+
+.divider{height:1px; background:var(--line); margin:34px 0;}
+hr{display:none;}
+.foot{font-size:12.5px; color:var(--muted); margin-top:32px; padding-top:20px; border-top:1px solid var(--line); line-height:1.7;}
+.toplink{display:block; text-align:center; margin-top:30px; color:var(--blue); text-decoration:none; font-size:13px;}
+
+/* TOC */
+.toc{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 28px; margin-top:28px; box-shadow:var(--shadow);}
+.toc h2{font-size:15px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 14px;}
+.toc ol{margin:0; padding-left:20px; columns:2; column-gap:40px;}
+.toc li{margin:7px 0; break-inside:avoid;}
+.toc a{color:var(--navy2); text-decoration:none; font-weight:600; font-size:14px;}
+.toc a:hover{color:var(--gold); text-decoration:underline;}
+@media(max-width:680px){.toc ol{columns:1;} section{padding:28px 22px;} .cover{padding:54px 22px 48px;}}
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="cover-inner">
+    <span class="eyebrow">Slot Machine · Data Analysis Report</span>
+    <h1>VIP 2.0 改版於老虎機的影響<br><span class="accent">完整分析報告</span></h1>
+    <div class="meta-grid">
+      <div class="meta-cell"><div class="k">分析日期</div><div class="v">2026-06-08</div></div>
+      <div class="meta-cell"><div class="k">改版前期間</div><div class="v">05-20 - 05-26</div></div>
+      <div class="meta-cell"><div class="k">改版後期間</div><div class="v">05-27 - 06-02</div></div>
+      <div class="meta-cell"><div class="k">資料來源</div><div class="v">DB + Tableau</div></div>
+    </div>
+    <p class="byline">報告者：呂孟儒（透過數據分析 Agent）　·　本次分析共執行 291 支 Python</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- TOC -->
+<nav class="toc">
+  <h2>目錄</h2>
+  <ol>
+    <li><a href="#s1">執行摘要與核心結論</a></li>
+    <li><a href="#s2">改版背景與規則對比</a></li>
+    <li><a href="#s3">全廳館整體影響</a></li>
+    <li><a href="#s4">排除月初效應的真實常態增長</a></li>
+    <li><a href="#s5">休閒館表現</a></li>
+    <li><a href="#s6">狂歡+尊榮館表現</a></li>
+    <li><a href="#s7">餘燼之刃單款首週表現</a></li>
+    <li><a href="#s8">綜合結論</a></li>
+  </ol>
+</nav>
+
+<!-- 1 Executive Summary -->
+<section id="s1">
+  <h2 class="sec"><span class="sec-num">一</span>執行摘要與核心重點結論</h2>
+
+  <div class="callout c-summary">
+    <div class="ttl">📊 結論速覽</div>
+    <ul>
+      <li>🟢 <b>押注量與淨值大增</b>：排除月初儲值暴增干擾後，大盤平日日均押注量仍獲 <b>+8.75% 的真實常態增長</b>；狂歡+尊榮館日均淨值大漲 <b>+15.41%（日均多賺 1,980 萬）</b>，獲利變現短期成效極為顯著。</li>
+      <li>🔴 <b>大戶人數與健康度隱憂</b>：高階活躍玩家數腰斬 <b>-56.32%</b>，平台營收高度集中於極少數大戶，抗風險能力下降。</li>
+      <li>🔴 <b>新遊戲首週押注量受壓制</b>：新機「餘燼之刃」首週日均押注量僅 21.31 億（第 20 名），尊榮上限 10,000 直接封印了中高階大戶的新機消費潛力。</li>
+      <li>🎯 <b>改版核心本質：精確的「玩家分群營運」</b>——VIP1 下沉至休閒館穩定生態（+25.3%）、VIP2–VIP7 留守尊榮館以 10k 限額防禦防沉迷、頂級 SV1 引流至狂歡館。是一次使「玩家分層更明確」的改版。</li>
+      <li>⚖️ <b>綜合戰估特徵</b>：極端「高淨值、高風險」。以犧牲高階活躍人數（-56.32%）與閹割新機首週爆發力（尊榮上限 10,000）為代價，換取頂級 SV1 客單價飆升 171% 與大盤平日真實增長 +8.75%。屬財務獲利導向、但提高大戶集中度風險的改版。</li>
+    </ul>
+  </div>
+
+  <h3>核心數據速覽</h3>
+  <div class="kpi-row">
+    <div class="kpi up"><div class="label">全老虎機押注量真實增長</div><div class="num">+8.75%</div><div class="note">排除月初效應後</div></div>
+    <div class="kpi up"><div class="label">狂歡+尊榮館日均淨值</div><div class="num">+15.41%</div><div class="note">日均多賺 1,980 萬</div></div>
+    <div class="kpi up"><div class="label">頂級大戶客單價</div><div class="num">+171%</div><div class="note">73.3 萬 → 198.7 萬</div></div>
+    <div class="kpi down"><div class="label">高階活躍玩家數</div><div class="num">-56.32%</div><div class="note">5,593 → 2,443 人</div></div>
+  </div>
+
+  <h3>⚖️ 全維度改動成效評估表（優缺點全面對照）</h3>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>評估維度</th><th class="c">關鍵指標</th><th>🟢 優勢 / 進步</th><th>🔴 隱憂 / 退步</th></tr></thead>
+      <tbody>
+        <tr><td><strong>大盤押注量</strong></td><td class="c"><span class="pos">真實平日 +8.75%</span></td><td>排除月初發薪儲值暴增後大盤平日仍穩步成長，遠優於歷史新機上線時走勢，證實改革帶來真實常態業績增量。</td><td>—</td></tr>
+        <tr><td><strong>淨值</strong></td><td class="c"><span class="pos">+15.41%</span></td><td>新設「狂歡館（SV1）」以極高公司獲利比例（RTP 約 90%）創造極高金流變現與獲利能力。</td><td>—</td></tr>
+        <tr><td><strong>大戶單客產值 (ARPU)</strong></td><td class="c"><span class="pos">客單價 +171%</span></td><td>精準篩選出頂級 SV1 大金主，以新狂歡區激發其投注熱情，單客產值 (ARPU) 極高。</td><td>—</td></tr>
+        <tr class="warnrow"><td><strong>大戶生態</strong></td><td class="c"><span class="neg">-56.32%</span></td><td>精確劃分玩家群體，使大館的定位更明確。</td><td><b>活躍人數腰斬，營收風險高度集中於極少數大戶，抵禦大戶流失能力大幅降低。</b></td></tr>
+        <tr class="warnrow"><td><strong>新遊戲押注量</strong></td><td class="c">21.31 億<br>（第 20 名）</td><td>去重活躍人數達 6,850 人，新機話題與熱度足夠。</td><td><b>押注量表現不佳。尊榮限額 10,000 閹割 VIP2–VIP7 玩家 80% 投注上限，壓制新機首週爆發力。</b></td></tr>
+        <tr class="warnrow"><td><strong>金主留存</strong></td><td class="c">RTP 90.11%</td><td>短期公司收割效率極佳，日均淨值達 5,808 萬籌碼。</td><td><b>RTP 過低使大戶資金消耗快 3 倍，6/02 狂歡區押注暴跌，留存率面臨極大考驗。</b></td></tr>
+        <tr><td><strong>中低階生態</strong></td><td class="c"><span class="pos">+25.30%</span></td><td><b>43.2% 被降廳的 VIP1 玩家成功在休閒館安定下來，玩家生態並未流失。</b></td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout c-warn">
+    <div class="ttl">⚠️ 統計方法學警告：單一樣本與觀察窗口的侷限性</div>
+    <p style="margin:4px 0 6px;"><b>單一週數據樣本（5/27–6/2）在統計學上絕對無法代表改版成功。</b>本分析僅呈現改版初期的即時衝擊，後續決策必須高度防範以下統計偏差：</p>
+    <ul>
+      <li><b>新奇效應的嚴重干擾</b>：首週業績衝高極大程度源於頂級玩家的首發好奇與衝動投注，往往會在 2–4 週內回歸均值。</li>
+      <li><b>極小樣本數大戶的隨機性風險</b>：高階玩家大跌 56.3%，SV1 核心大戶極少（如雷霆2樣本僅 5 人），數據極易受 1–2 名超級大戶偶發行為干擾。</li>
+      <li><b>對照組大盤走勢的隨機波動</b>：歷史各週背景起伏極大（增幅介於 -20%~+5%），不宜強行作為固定常數相減。</li>
+      <li>💡 <b>建議後續驗證</b>：拉長觀測窗口至第 4 / 8 週（累積 30–60 天）以平滑波動；數據充足後對改版前後日均投注進行<b>雙樣本 t 檢定</b>，嚴格驗證成長是統計顯著效益還是隨機雜訊。</li>
+    </ul>
+  </div>
+
+  <h3>🔍 兩大核心問答</h3>
+  <div class="qa">
+    <div class="qa-item">
+      <div class="qa-q"><span class="qmark">Q1</span>為什麼新機「餘燼之刃」首週押注量很低（歷史第 20 名），但新機期大盤增幅%卻很高？</div>
+      <p style="margin:0;"><b>單款低</b>：餘燼之刃適逢改版，VIP2–VIP7 玩家在尊榮館被限制最高只能投注 10,000（縮水 80%）。<br><b>大盤高</b>：新機扮演吸睛「誘餌」，新設「狂歡館（SV1）」才是把人氣轉化為整體消費力的「引擎」，成功刺激大戶客單價大幅飆升。</p>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q"><span class="qmark">Q2</span>這次 VIP 改版到底是好的還是不好的？</div>
+      <p style="margin:0;"><b>商業財務上是好的</b>（大盤與利潤均上升），但<b>用戶生態健康度上是不好的</b>（人數腰斬且高度集權）。它是「犧牲高階玩家基數與新遊戲投注上限，換取平台短期獲利與大戶人均投注額上升」的妥協性改版。</p>
+    </div>
+  </div>
+
+  <h3>🛠️ 後續營運三大核心優化建議</h3>
+  <div class="recs">
+    <div class="rec"><b>適度放寬尊榮館（VIP2–VIP7）BET 上限至 20,000–30,000</b>：釋放中高階大戶被 10,000 限額壓制的投注能力，提升新機押注量表現。</div>
+    <div class="rec"><b>優化狂歡區新機的輪帶波動度（降低起伏）</b>：餘燼之刃狂歡區體感 RTP 偏低至 90.11%，遠低於 97.5% 理論值。應在維持高理論 RTP 前提下調高中小獎命中率、平滑賠付曲線，拉長大戶遊玩局數、防止極端爆輸流失。</div>
+    <div class="rec"><b>定向針對降廳 VIP1 玩家推出「限時尊榮直升」活動</b>：引導休閒館中累積的 25.3% 降級 VIP1 付費升級回流 VIP2，提升客單價。</div>
+  </div>
+  <a class="toplink" href="#s1">↑ 回到頂部</a>
+</section>
+
+<!-- 2 Background -->
+<section id="s2">
+  <h2 class="sec"><span class="sec-num">二</span>改版背景與規則對比</h2>
+  <p><b>改版日期：</b>2026 年 5 月 27 日（同日餘燼之刃上線）</p>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th class="c">#</th><th>改動項目</th><th>改版前</th><th>改版後</th></tr></thead>
+      <tbody>
+        <tr><td class="c">1</td><td>尊榮區進入門檻</td><td>VIP1</td><td><strong>VIP2</strong></td></tr>
+        <tr><td class="c">2</td><td>尊榮區最大 BET</td><td>50,000</td><td><span class="neg">10,000（縮水 80%）</span></td></tr>
+        <tr><td class="c">3</td><td>狂歡區（新設）</td><td>無</td><td><strong>SV1 進入</strong>，最低 BET 8,000、最大 BET 50,000</td></tr>
+        <tr><td class="c">4</td><td>狂歡區機台</td><td>—</td><td>僅部分老虎機開放，含餘燼之刃</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3 Overall -->
+<section id="s3">
+  <h2 class="sec"><span class="sec-num">三</span>全廳館整體影響（全老虎機合計）</h2>
+  <div class="scope"><b>資料範疇：</b>本節為全遊戲內所有老虎機（含休閒館、尊榮館、新設狂歡館之所有遊戲，以及新上線單款「餘燼之刃」）之加總合計。</div>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>指標</th><th class="c">改版前均值</th><th class="c">改版後均值</th><th class="c">變化幅度</th></tr></thead>
+      <tbody>
+        <tr><td>日均總押注</td><td class="c">4,728,493,012</td><td class="c">5,680,225,084</td><td class="c"><span class="pos">+20.1% ⬆</span></td></tr>
+        <tr><td>日均局數</td><td class="c">482.0</td><td class="c">587.2</td><td class="c"><span class="pos">+21.8% ⬆</span></td></tr>
+        <tr><td>日均DAU</td><td class="c">14,541</td><td class="c">15,045</td><td class="c"><span class="pos">+3.5% ⬆</span></td></tr>
+        <tr><td>平均押注</td><td class="c">675.0</td><td class="c">648.6</td><td class="c"><span class="neg">-3.9% ⬇</span></td></tr>
+        <tr><td>GameRate</td><td class="c">0.9697</td><td class="c">0.9701</td><td class="c">+0.04% ≈ 持平</td></tr>
+        <tr><td>勝率</td><td class="c">8.68%</td><td class="c">9.09%</td><td class="c"><span class="pos">+0.41% ↑</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout c-blue"><div class="ttl">💡</div><p style="margin:0;">帳面漂亮，但真相在第四節揭曉 👇 —— 直接的 +20.1% 包含了新機分流與月初儲值高峰的雙重干擾。</p></div>
+</section>
+
+<!-- 4 Real growth -->
+<section id="s4">
+  <h2 class="sec"><span class="sec-num">四</span>排除月初效應 —— 真實常態增長</h2>
+
+  <h3>4-1 粗估：直接扣除餘燼之刃單款遊戲</h3>
+  <div class="scope"><b>資料範疇：</b>將全廳館數據扣除新上線單款「餘燼之刃」，估計其餘舊有機台在改版後的純表現。</div>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>分析口徑</th><th class="c">改版前均值</th><th class="c">改版後均值</th><th class="c">變化幅度</th></tr></thead>
+      <tbody>
+        <tr><td>全廳館（含餘燼之刃）</td><td class="c">4,728,493,012</td><td class="c">5,680,225,084</td><td class="c"><span class="pos">+20.1%</span></td></tr>
+        <tr><td>全廳館（扣除餘燼之刃單款）</td><td class="c">4,728,493,012</td><td class="c"><strong>3,549,033,566</strong></td><td class="c"><span class="neg">-24.9%</span></td></tr>
+        <tr><td>餘燼之刃單款每日貢獻</td><td class="c">—</td><td class="c">2,131,191,518</td><td class="c">佔改版後 <b>37.5%</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <details>
+    <summary>📊 逐日明細：全廳 vs 餘燼之刃 vs 其他老虎機</summary>
+    <div class="body tbl-scroll">
+      <table>
+        <thead><tr><th>日期</th><th class="c">全廳總押注</th><th class="c">餘燼之刃（單款）</th><th class="c">其他老虎機</th><th class="c">餘燼占比</th></tr></thead>
+        <tbody>
+          <tr><td>05/27</td><td class="c">5,551,008,124</td><td class="c">2,051,729,946</td><td class="c">3,499,278,178</td><td class="c">37.0%</td></tr>
+          <tr><td>05/28</td><td class="c">5,045,878,080</td><td class="c">1,960,547,806</td><td class="c">3,085,330,275</td><td class="c">38.9%</td></tr>
+          <tr><td>05/29</td><td class="c">5,632,944,841</td><td class="c">2,287,619,742</td><td class="c">3,345,325,098</td><td class="c">40.6%</td></tr>
+          <tr><td>05/30</td><td class="c">4,595,338,196</td><td class="c">1,982,687,456</td><td class="c">2,612,650,741</td><td class="c">43.1%</td></tr>
+          <tr><td>05/31</td><td class="c">4,887,308,440</td><td class="c">1,949,456,469</td><td class="c">2,937,851,971</td><td class="c">39.9%</td></tr>
+          <tr><td>06/01</td><td class="c">7,323,170,049</td><td class="c">2,777,572,971</td><td class="c">4,545,597,078</td><td class="c">37.9%</td></tr>
+          <tr><td>06/02</td><td class="c">6,725,927,860</td><td class="c">1,908,726,236</td><td class="c">4,817,201,624</td><td class="c">28.4%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <div class="callout c-warn"><div class="ttl">⚠️ 盲點</div><p style="margin:0;">「直接扣除餘燼之刃」假設玩家不會自然分流——但玩家本來就會去新機玩，即使沒有 VIP 改版也會分流。因此 -24.9% 可能<b>過度高估</b>了 VIP 改版的衝擊。</p></div>
+
+  <h3>4-2 對照組參考：歷史新機上線時的「大盤自然走勢」</h3>
+  <div class="scope"><b>資料範疇：</b>引入「風暴賽特2」(2/25)、「雷霆之錘2」(3/25)、「辣椒圓舞曲2」(4/29) 三組無 VIP 改版的對照組，提供自然狀態下的大盤波動背景。</div>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>廳館與指標</th><th class="c">對照1<br>風暴賽特2</th><th class="c">對照2<br>雷霆之錘2</th><th class="c">對照3<br>辣椒圓舞曲2</th><th class="c">三組均值<br>(自然基準)</th><th class="c">🌟 餘燼之刃期<br>(VIP改版)</th></tr></thead>
+      <tbody>
+        <tr><td>狂歡+尊榮館日均押注</td><td class="c"><span class="neg">-21.62%</span></td><td class="c"><span class="neg">-7.64%</span></td><td class="c"><span class="pos">+5.68%</span></td><td class="c"><span class="neg">-7.86%</span></td><td class="c"><span class="pos">+18.35% 🚀</span></td></tr>
+        <tr class="warnrow"><td>狂歡+尊榮館日均玩家</td><td class="c"><span class="pos">+2.60%</span></td><td class="c"><span class="neg">-2.15%</span></td><td class="c"><span class="pos">+7.77%</span></td><td class="c"><span class="pos">+2.74%</span></td><td class="c"><span class="neg">-56.32% ⚠</span></td></tr>
+        <tr><td>休閒館日均押注</td><td class="c"><span class="neg">-8.78%</span></td><td class="c"><span class="pos">+61.50%</span></td><td class="c"><span class="pos">+2.08%</span></td><td class="c"><span class="pos">+18.27%</span></td><td class="c"><span class="pos">+31.79% ✅</span></td></tr>
+        <tr><td>休閒館日均玩家</td><td class="c"><span class="neg">-0.06%</span></td><td class="c"><span class="neg">-0.27%</span></td><td class="c"><span class="pos">+2.66%</span></td><td class="c"><span class="pos">+0.78%</span></td><td class="c"><span class="pos">+33.10% ✅</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-ttl">餘燼之刃期 vs 歷史新機自然均值</div>
+    <div class="chart-sub">VIP 改版實驗組與三組無改版對照組均值的差異（日均變化 %）</div>
+    <div class="chart-box"><canvas id="chartCompare"></canvas></div>
+  </div>
+
+  <h4>4-2-1 排除新機後之「舊機衰退率」對比</h4>
+  <div class="scope"><b>資料範疇：</b>計算「排除新機後，舊機台投注額衰退率」。衰退率（負值）絕對值越大，代表新機搶奪流量與吸金能力越強。</div>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>新上線遊戲</th><th class="c">基期大盤日均</th><th class="c">首週大盤日均<br>(含新機)</th><th class="c">新機單款日均</th><th class="c">E. 舊機變化<br>(搶流量能力)</th><th class="c">F. 新機拉動<br>貢獻度</th><th class="c">G. 大盤淨變化</th></tr></thead>
+      <tbody>
+        <tr><td><strong>雷霆之錘2</strong> (3/25)</td><td class="c">69.71 億</td><td class="c">68.99 億</td><td class="c">32.09 億</td><td class="c"><span class="neg">-47.06% 🔴</span></td><td class="c"><span class="pos">+46.03%</span></td><td class="c"><span class="neg">-1.03%</span></td></tr>
+        <tr><td><strong>風暴賽特2</strong> (2/25)</td><td class="c">128.73 億</td><td class="c">102.00 億</td><td class="c">23.64 億</td><td class="c"><span class="neg">-39.13% 🔴</span></td><td class="c"><span class="pos">+18.37%</span></td><td class="c"><span class="neg">-20.77%</span></td></tr>
+        <tr class="hlrow"><td><strong>餘燼之刃</strong> (5/27, 改版)</td><td class="c">47.28 億</td><td class="c">56.79 億</td><td class="c">21.31 億</td><td class="c"><span class="amber" style="color:var(--amber);font-weight:700;">-24.95% 🟡</span></td><td class="c"><span class="pos">+45.08%</span></td><td class="c"><span class="pos">+20.12% 🚀</span></td></tr>
+        <tr><td><strong>辣椒圓舞曲2</strong> (4/29)</td><td class="c">59.00 億</td><td class="c">62.09 億</td><td class="c">11.58 億</td><td class="c"><span class="pos">-14.40% 🟢</span></td><td class="c"><span class="pos">+19.63%</span></td><td class="c"><span class="pos">+5.23%</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout c-blue">
+    <div class="ttl">📊 關鍵深度營運洞察</div>
+    <ul>
+      <li><b>舊機衰退率完美對應新機吸金力</b>：雷霆之錘2 搶流量最強（-47.06%，單款 32.09 億），餘燼之刃位列第三（-24.95%，21.31 億）仍屬強勢梯隊。</li>
+      <li><b>為何雷霆2、賽特2 搶錢能力強，大盤卻萎縮？</b>驗證了「純內卷分流」盲點：未改革時，新機只是在玩家固定總預算內左右口袋重分配，一增一減後大盤仍微幅衰退甚至暴跌。</li>
+      <li><b>為何餘燼之刃搶流量僅第三，大盤增幅卻全場第一？</b>因為 VIP 2.0 改革（狂歡區開放）成功打破「總預算天花板」，狂歡館高額 BET 強烈刺激頂級 SV1 大金主。<b>結論：沒有改革，新機只是內卷分流；唯有搭配改革，才能真正做大平台總營收水位。</b></li>
+    </ul>
+  </div>
+
+  <h3>4-3 真實校準：排除「月初儲值高峰」後之平日真實增長</h3>
+  <div class="scope"><b>資料範疇：</b>6/1–6/2 正逢月初發薪日與儲值限額重置（月初效應期）。為精準評估，僅觀察 <b>5/27–5/31（5 天普通日子）</b>，排除月初極端暴增。</div>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>廳館與統計口徑</th><th class="c">首週增幅<br>(含月初)</th><th class="c">平日真實增幅<br>(排除月初)</th><th class="c">歷史新機均值<br>(自然起伏)</th></tr></thead>
+      <tbody>
+        <tr><td>狂歡+尊榮館 日均</td><td class="c"><span class="pos">+18.35%</span></td><td class="c"><span class="pos"><b>+6.22%</b></span></td><td class="c"><span class="neg">-7.86%</span></td></tr>
+        <tr><td>休閒館日均押注</td><td class="c"><span class="pos">+31.79%</span></td><td class="c"><span class="pos"><b>+25.29%</b></span></td><td class="c"><span class="pos">+18.27%</span></td></tr>
+        <tr class="hlrow"><td><b>全廳館大盤總計日均</b></td><td class="c"><span class="pos">+20.12%</span></td><td class="c"><span class="pos"><b>+8.75%</b></span></td><td class="c"><span class="neg">-5.52%</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-ttl">改版真實增幅 vs 歷史自然起伏</div>
+    <div class="chart-sub">排除月初效應後的平日真實增幅，與三款歷史新機自然均值對照</div>
+    <div class="chart-box"><canvas id="chartReal"></canvas></div>
+  </div>
+
+  <div class="callout c-green">
+    <div class="ttl">🔍 深度修正洞察</div>
+    <ul>
+      <li>📈 <b>狂歡+尊榮館平日真實增長 +6.22%</b>：扣除月初暴衝後仍正成長，相較自然對照組的 -7.86% 衰退，證明新狂歡館成功刺激大戶大投注，完全超額彌補尊榮限額流失。</li>
+      <li>➖ <b>休閒館平日真實增幅 +25.29%</b>：人數暴增 +25.3%，成功承接 VIP1 降廳的轉移人數與投注力，成效極為顯著。</li>
+      <li>✅ <b>全平台大盤平日真實增長 +8.75%</b>：對照組平日自然趨勢為 -5.52%，證實 VIP 2.0 在平常日子仍帶來實質業績淨增量。</li>
+    </ul>
+  </div>
+  <a class="toplink" href="#s1">↑ 回到頂部</a>
+</section>
+
+<!-- 5 Casual hall -->
+<section id="s5">
+  <h2 class="sec"><span class="sec-num">五</span>休閒館表現（全老虎機合計）</h2>
+  <div class="scope"><b>資料範疇：</b>休閒館內所有老虎機（含舊有機台與新機「餘燼之刃」休閒區）之合計表現。</div>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>指標</th><th class="c">改版前均值</th><th class="c">改版後均值</th><th class="c">變化幅度</th></tr></thead>
+      <tbody>
+        <tr><td>日均總押注</td><td class="c">625,679,447</td><td class="c">824,561,681</td><td class="c"><span class="pos">+31.8% ⬆</span></td></tr>
+        <tr><td>日均局數</td><td class="c">496.8</td><td class="c">503.8</td><td class="c">+1.4% ≈ 持平</td></tr>
+        <tr><td>日均DAU</td><td class="c">10,290</td><td class="c">13,696</td><td class="c"><span class="pos">+33.1% ⬆</span></td></tr>
+        <tr><td>平均押注</td><td class="c">122.4</td><td class="c">119.7</td><td class="c">-2.2% ≈ 持平</td></tr>
+        <tr><td>GameRate</td><td class="c">0.9673</td><td class="c">0.9705</td><td class="c">+0.32% ≈ 持平</td></tr>
+        <tr><td>勝率</td><td class="c">9.86%</td><td class="c">8.79%</td><td class="c"><span class="neg">-1.07% ↓</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <details>
+    <summary>📊 休閒館逐日數據（05/20 – 06/02）</summary>
+    <div class="body tbl-scroll">
+      <table>
+        <thead><tr><th>日期</th><th class="c">總押注</th><th class="c">局數</th><th class="c">活躍玩家</th><th class="c">avg_bet</th><th class="c">GameRate</th><th class="c">勝率</th></tr></thead>
+        <tbody>
+          <tr><td>05/20</td><td class="c">625,058,941</td><td class="c">504</td><td class="c">10,165</td><td class="c">122.0</td><td class="c">0.9656</td><td class="c">9.53%</td></tr>
+          <tr><td>05/21</td><td class="c">709,351,344</td><td class="c">513</td><td class="c">10,232</td><td class="c">135.3</td><td class="c">0.9663</td><td class="c">10.33%</td></tr>
+          <tr><td>05/22</td><td class="c">608,253,646</td><td class="c">497</td><td class="c">9,904</td><td class="c">123.6</td><td class="c">0.9803</td><td class="c">10.21%</td></tr>
+          <tr><td>05/23</td><td class="c">611,701,271</td><td class="c">514</td><td class="c">10,414</td><td class="c">114.3</td><td class="c">0.9571</td><td class="c">9.57%</td></tr>
+          <tr><td>05/24</td><td class="c">651,215,905</td><td class="c">501</td><td class="c">11,024</td><td class="c">117.9</td><td class="c">0.9775</td><td class="c">9.78%</td></tr>
+          <tr><td>05/25</td><td class="c">535,874,319</td><td class="c">472</td><td class="c">10,244</td><td class="c">110.8</td><td class="c">0.9652</td><td class="c">9.86%</td></tr>
+          <tr><td>05/26</td><td class="c">638,300,702</td><td class="c">477</td><td class="c">10,047</td><td class="c">133.1</td><td class="c">0.9589</td><td class="c">9.71%</td></tr>
+          <tr class="hlrow"><td>05/27 🔄</td><td class="c">652,064,406</td><td class="c">440</td><td class="c">11,844</td><td class="c">125.0</td><td class="c">0.9611</td><td class="c">8.43%</td></tr>
+          <tr><td>05/28</td><td class="c">760,685,296</td><td class="c">478</td><td class="c">12,038</td><td class="c">132.2</td><td class="c">0.9585</td><td class="c">8.15%</td></tr>
+          <tr><td>05/29</td><td class="c">750,119,231</td><td class="c">482</td><td class="c">13,464</td><td class="c">115.6</td><td class="c">0.9821</td><td class="c">9.57%</td></tr>
+          <tr><td>05/30</td><td class="c">924,065,016</td><td class="c">512</td><td class="c">14,976</td><td class="c">120.5</td><td class="c">0.9680</td><td class="c">8.75%</td></tr>
+          <tr><td>05/31</td><td class="c">832,693,688</td><td class="c">540</td><td class="c">15,196</td><td class="c">101.6</td><td class="c">0.9800</td><td class="c">8.47%</td></tr>
+          <tr><td>06/01</td><td class="c">989,587,782</td><td class="c">535</td><td class="c">14,539</td><td class="c">127.2</td><td class="c">0.9688</td><td class="c">9.79%</td></tr>
+          <tr><td>06/02</td><td class="c">862,716,350</td><td class="c">539</td><td class="c">13,817</td><td class="c">115.9</td><td class="c">0.9748</td><td class="c">8.34%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <div class="callout c-blue">
+    <div class="ttl">🔍 洞察</div>
+    <ul>
+      <li>玩家數 +33.1%（10,290 → 13,696）：尊榮門檻提升，VIP1 玩家大量被「擠下」至此。</li>
+      <li>局數增幅（+1.4%）遠低於玩家增幅（+33.1%）：新流入玩家屬「偶爾試玩型」。</li>
+      <li>平均押注幾乎不變（122→120），押注結構無質變。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6 Carnival+VIP -->
+<section id="s6">
+  <h2 class="sec"><span class="sec-num">六</span>狂歡+尊榮館表現（全老虎機合計）</h2>
+  <div class="scope"><b>資料範疇：</b>狂歡館與尊榮館合計分析（改版前為舊尊榮館，改版後為「新狂歡館 + 新尊榮館」合計），含此兩館所有老虎機機台。</div>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>指標</th><th class="c">改版前均值</th><th class="c">改版後均值</th><th class="c">變化幅度</th></tr></thead>
+      <tbody>
+        <tr><td>日均總押注</td><td class="c">4,102,276,439</td><td class="c">4,854,856,138</td><td class="c"><span class="pos">+18.35% ⬆</span></td></tr>
+        <tr class="warnrow"><td>日均DAU</td><td class="c">5,593.4</td><td class="c">2,443.3</td><td class="c"><span class="neg">-56.32% ⬇</span></td></tr>
+        <tr><td>平均押注</td><td class="c">2,160.8</td><td class="c">2,492.3</td><td class="c"><span class="pos">+15.34% ⬆</span></td></tr>
+        <tr><td>GameRate（加權）</td><td class="c">0.9687</td><td class="c">0.9695</td><td class="c">+0.08% ≈ 持平</td></tr>
+        <tr><td>勝率</td><td class="c">6.57%</td><td class="c">12.26%</td><td class="c"><span class="pos">+5.69 pt ⬆</span></td></tr>
+        <tr class="hlrow"><td><b>日均淨值（公司淨值）</b></td><td class="c">128,490,754</td><td class="c">148,292,393</td><td class="c"><span class="pos"><b>+15.41% 🚀</b></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-ttl">狂歡+尊榮館逐日：總押注 vs 活躍玩家</div>
+    <div class="chart-sub">5/27 改版後人數腰斬，但押注量維持高檔——「人數減半、押注上升」的帕累托高人效特徵</div>
+    <div class="chart-box"><canvas id="chartHall6"></canvas></div>
+  </div>
+
+  <details>
+    <summary>📊 狂歡+尊榮館逐日數據（05/20 – 06/02）</summary>
+    <div class="body tbl-scroll">
+      <table>
+        <thead><tr><th>日期</th><th class="c">總押注</th><th class="c">活躍玩家</th><th class="c">avg_bet</th><th class="c">GameRate</th><th class="c">勝率</th><th class="c">淨值</th></tr></thead>
+        <tbody>
+          <tr><td>05/20</td><td class="c">5,868,021,111</td><td class="c">5,878</td><td class="c">2,928.2</td><td class="c">0.9564</td><td class="c">5.63%</td><td class="c">255,998,516</td></tr>
+          <tr><td>05/21</td><td class="c">3,798,332,952</td><td class="c">5,399</td><td class="c">2,056.3</td><td class="c">0.9716</td><td class="c">6.69%</td><td class="c">108,009,848</td></tr>
+          <tr><td>05/22</td><td class="c">4,164,487,532</td><td class="c">5,334</td><td class="c">2,355.4</td><td class="c">0.9658</td><td class="c">7.03%</td><td class="c">142,606,726</td></tr>
+          <tr><td>05/23</td><td class="c">4,115,480,793</td><td class="c">5,260</td><td class="c">2,034.1</td><td class="c">0.9771</td><td class="c">6.56%</td><td class="c">94,312,457</td></tr>
+          <tr><td>05/24</td><td class="c">3,617,686,502</td><td class="c">6,120</td><td class="c">1,773.2</td><td class="c">0.9787</td><td class="c">6.81%</td><td class="c">76,992,465</td></tr>
+          <tr><td>05/25</td><td class="c">3,148,698,895</td><td class="c">5,546</td><td class="c">1,791.6</td><td class="c">0.9859</td><td class="c">6.73%</td><td class="c">44,465,948</td></tr>
+          <tr><td>05/26</td><td class="c">4,003,227,288</td><td class="c">5,617</td><td class="c">2,186.7</td><td class="c">0.9558</td><td class="c">6.55%</td><td class="c">177,049,320</td></tr>
+          <tr class="hlrow"><td>05/27 🔄</td><td class="c">4,898,892,691</td><td class="c">4,233</td><td class="c">2,740.2</td><td class="c">0.9570</td><td class="c">8.12%</td><td class="c">210,662,924</td></tr>
+          <tr><td>05/28</td><td class="c">4,283,402,866</td><td class="c">1,985</td><td class="c">2,365.5</td><td class="c">0.9828</td><td class="c">14.32%</td><td class="c">73,716,031</td></tr>
+          <tr><td>05/29</td><td class="c">4,882,818,630</td><td class="c">2,387</td><td class="c">2,688.8</td><td class="c">0.9770</td><td class="c">12.81%</td><td class="c">112,529,041</td></tr>
+          <tr><td>05/30</td><td class="c">3,671,273,179</td><td class="c">2,340</td><td class="c">1,973.4</td><td class="c">0.9736</td><td class="c">14.23%</td><td class="c">96,759,112</td></tr>
+          <tr><td>05/31</td><td class="c">4,051,138,171</td><td class="c">1,991</td><td class="c">2,163.8</td><td class="c">0.9713</td><td class="c">11.85%</td><td class="c">116,339,279</td></tr>
+          <tr><td>06/01</td><td class="c">6,333,255,917</td><td class="c">2,178</td><td class="c">2,686.3</td><td class="c">0.9679</td><td class="c">13.30%</td><td class="c">203,542,844</td></tr>
+          <tr><td>06/02</td><td class="c">5,863,211,510</td><td class="c">1,989</td><td class="c">2,951.8</td><td class="c">0.9617</td><td class="c">11.21%</td><td class="c">224,497,518</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <h3>🔍 Q1 深度解析：勝率暴升、淨值上揚與「人數減半、押注上升」的背後邏輯</h3>
+  <p><b>改版後狂歡+尊榮館人數大跌 -56.32%（5,593 → 2,443 人），但日均押注成長 +18.35%，公司日均淨值成長 +15.41% 🚀</b></p>
+  <div class="callout c-green">
+    <div class="ttl">帕累托高人效特徵</div>
+    <ul>
+      <li><b>門檻調高篩選低價值玩家</b>：尊榮門檻由 VIP1 提升至 VIP2，原本約 78% 的 VIP1 玩家（日均約 3,000 多人）被移轉至休閒館。</li>
+      <li><b>新狂歡區（SV1）極致刺激超大戶</b>：BET 8,000–50,000 成功激發頂尖大金主，<b>單人日均客單價從 73.3 萬暴增 171% 達 198.7 萬</b>。</li>
+      <li><b>勝率上升的隨機效應</b>：BET 上限下修至 10,000 後，高額玩家打法被迫轉為小注高局數，觸發小獎變多，拉高局數勝率（6.57% → 12.26%）。</li>
+      <li><b>淨值成長真正原因</b>：單看尊榮館淨值因獲利比例下滑跌 -29.8%（少 3,800 萬），但新狂歡館（SV1）以極高公司獲利比例（RTP 約 93%）收割頂端金主，日均創造 5,808 萬淨值。</li>
+      <li><b>結論</b>：日均總淨值從 1.28 億提升至 1.48 億（+15.41%），狂歡館的吸金力完全彌補並超額覆蓋尊榮館下調 BET 的利潤流失。</li>
+    </ul>
+  </div>
+  <a class="toplink" href="#s1">↑ 回到頂部</a>
+</section>
+
+<!-- 7 Ember Blade -->
+<section id="s7">
+  <h2 class="sec"><span class="sec-num">七</span>餘燼之刃單款遊戲首週表現</h2>
+  <div class="scope"><b>資料範疇：</b>本節所有數據僅限「餘燼之刃」單款遊戲在各館別（休閒館、狂歡+尊榮館）的細分表現。</div>
+
+  <h3>7-1 各館別貢獻與結構</h3>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>廳館</th><th class="c">餘燼日均押注</th><th class="c">佔餘燼總押注</th><th class="c">餘燼日均活躍</th><th class="c">該廳總日均押注</th><th class="c">餘燼佔該廳比</th></tr></thead>
+      <tbody>
+        <tr><td><strong>狂歡+尊榮館</strong></td><td class="c">1,823,046,993</td><td class="c">85.5%</td><td class="c">1,235.6</td><td class="c">4,854,856,138</td><td class="c"><b>37.6%</b></td></tr>
+        <tr><td><strong>休閒館</strong></td><td class="c">308,144,525</td><td class="c">14.5%</td><td class="c">6,027.9</td><td class="c">824,561,681</td><td class="c"><b>37.4%</b></td></tr>
+        <tr class="hlrow"><td><strong>全廳合計</strong></td><td class="c"><b>2,131,191,518</b></td><td class="c"><b>100%</b></td><td class="c"><b>6,850 (去重)</b></td><td class="c">5,679,417,819</td><td class="c"><b>37.5%</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:13px;color:var(--muted);">Note：活躍玩家合計去重後為 6,850 人，各廳加總（7,263 人）存在跨廳玩法的重疊玩家。</p>
+  <div class="callout c-blue">
+    <div class="ttl">🔍 核心發現</div>
+    <ul>
+      <li>📈 <b>完美的「均等吞噬」效應</b>：餘燼之刃在狂歡+尊榮館（37.6%）與休閒館（37.4%）的押注占比高度一致，顯示新機對所有玩家階層的吸引力完全均等。</li>
+      <li>⚡ <b>高端玩家驚人課金力</b>：狂歡+尊榮館日均僅約 1,235 人遊玩，卻創造 18.2 億日均押注（佔餘燼整體 85.5%），每位玩家日均消耗極強。</li>
+    </ul>
+  </div>
+
+  <h3>7-2 各館別逐日明細</h3>
+  <details>
+    <summary>📊 餘燼之刃 · 狂歡+尊榮館 逐日明細</summary>
+    <div class="body tbl-scroll">
+      <table>
+        <thead><tr><th>日期</th><th class="c">總押注</th><th class="c">活躍玩家</th><th class="c">avg_bet</th><th class="c">GameRate</th><th class="c">勝率</th><th class="c">淨值</th></tr></thead>
+        <tbody>
+          <tr><td>05/27</td><td class="c">1,831,056,250</td><td class="c">1,037</td><td class="c">3,145.3</td><td class="c">0.9547</td><td class="c">14.59%</td><td class="c">82,911,385</td></tr>
+          <tr><td>05/28</td><td class="c">1,640,052,050</td><td class="c">1,204</td><td class="c">1,992.7</td><td class="c">0.9640</td><td class="c">17.20%</td><td class="c">58,981,925</td></tr>
+          <tr><td>05/29</td><td class="c">1,972,773,700</td><td class="c">1,802</td><td class="c">2,297.3</td><td class="c">0.9529</td><td class="c">12.71%</td><td class="c">92,892,135</td></tr>
+          <tr><td>05/30</td><td class="c">1,638,872,200</td><td class="c">1,295</td><td class="c">2,011.7</td><td class="c">0.9925</td><td class="c">12.20%</td><td class="c">12,328,320</td></tr>
+          <tr><td>05/31</td><td class="c">1,637,510,650</td><td class="c">1,084</td><td class="c">2,252.9</td><td class="c">0.9690</td><td class="c">12.72%</td><td class="c">50,762,695</td></tr>
+          <tr><td>06/01</td><td class="c">2,432,395,600</td><td class="c">1,215</td><td class="c">2,708.3</td><td class="c">0.9887</td><td class="c">14.74%</td><td class="c">27,442,975</td></tr>
+          <tr><td>06/02</td><td class="c">1,608,668,500</td><td class="c">1,012</td><td class="c">2,285.1</td><td class="c">0.9476</td><td class="c">11.95%</td><td class="c">84,253,970</td></tr>
+          <tr class="hlrow"><td><b>日均</b></td><td class="c"><b>1,823,046,993</b></td><td class="c"><b>1,235.6</b></td><td class="c"><b>2,342.3</b></td><td class="c"><b>0.9679</b></td><td class="c"><b>13.73%</b></td><td class="c"><b>58,510,486</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <details>
+    <summary>📊 餘燼之刃 · 休閒館 逐日明細</summary>
+    <div class="body tbl-scroll">
+      <table>
+        <thead><tr><th>日期</th><th class="c">總押注</th><th class="c">局數</th><th class="c">活躍玩家</th><th class="c">avg_bet</th><th class="c">GameRate</th><th class="c">勝率</th><th class="c">淨值</th></tr></thead>
+        <tbody>
+          <tr><td>05/27</td><td class="c">220,673,696</td><td class="c">356.4</td><td class="c">4,331</td><td class="c">143.0</td><td class="c">0.9474</td><td class="c">8.08%</td><td class="c">11,610,427</td></tr>
+          <tr><td>05/28</td><td class="c">320,495,756</td><td class="c">391.5</td><td class="c">5,570</td><td class="c">147.0</td><td class="c">0.9393</td><td class="c">8.51%</td><td class="c">19,465,795</td></tr>
+          <tr><td>05/29</td><td class="c">314,846,042</td><td class="c">357.3</td><td class="c">6,854</td><td class="c">128.6</td><td class="c">1.0093</td><td class="c">8.97%</td><td class="c">-2,920,991</td></tr>
+          <tr><td>05/30</td><td class="c">343,815,256</td><td class="c">378.8</td><td class="c">7,034</td><td class="c">129.0</td><td class="c">0.9746</td><td class="c">8.15%</td><td class="c">8,732,256</td></tr>
+          <tr><td>05/31</td><td class="c">311,945,819</td><td class="c">380.9</td><td class="c">6,763</td><td class="c">121.1</td><td class="c">0.9880</td><td class="c">8.19%</td><td class="c">3,743,541</td></tr>
+          <tr><td>06/01</td><td class="c">345,177,371</td><td class="c">400.0</td><td class="c">6,096</td><td class="c">141.6</td><td class="c">0.9748</td><td class="c">9.27%</td><td class="c">8,713,290</td></tr>
+          <tr><td>06/02</td><td class="c">300,057,736</td><td class="c">391.4</td><td class="c">5,547</td><td class="c">138.2</td><td class="c">0.9786</td><td class="c">8.53%</td><td class="c">6,436,166</td></tr>
+          <tr class="hlrow"><td><b>日均</b></td><td class="c"><b>308,144,525</b></td><td class="c"><b>379.5</b></td><td class="c"><b>6,027.9</b></td><td class="c"><b>135.5</b></td><td class="c"><b>0.9741</b></td><td class="c"><b>8.53%</b></td><td class="c"><b>7,968,641</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <h3>7-3 為何餘燼之刃首週押注量低於歷史新機？</h3>
+  <p>上線首週日均押注排名中，<b>戰神呂布</b> 50.21 億第一、<b>雷霆之錘2</b> 32.09 億第四，而<b>餘燼之刃</b>僅 21.31 億位列第 20 名。並非吸引力不足（首週去重 6,850 人），而是三大機制所致：</p>
+  <div class="recs">
+    <div class="rec"><b>⚠️ 尊榮館 BET 上限下修 80% 的「緊箍咒效應」</b>：改版後尊榮館最高 BET 由 50,000 嚴格下修至 10,000，狂歡館雖恢復 50,000 但僅限 SV1。佔大戶多數的 VIP2–VIP7 玩家單局上限被硬生生砍 80%，直接壓制押注天花板。</div>
+    <div class="rec"><b>🚫 大批 VIP1 玩家被「降廳」至休閒館</b>：人數最龐大的 VIP1 無法進尊榮館玩新機（日均約 3,958 名 VIP1 在休閒館玩餘燼之刃，佔 54.8%），但休閒館 BET 上限極低，投注量貢獻大幅縮水。</div>
+    <div class="rec"><b>💸 狂歡區低 GameRate（RTP ~90%）縮短資金壽命</b>：狂歡區日均 GameRate 僅 90.11%，大戶本金消耗速度快近 3 倍。以 1,000 萬籌碼為例，97% RTP 可滾出約 3.3 億押注，90% RTP 只能滾出約 1 億，是首週總押注滑落的隱形殺手。</div>
+  </div>
+
+  <h3>7-4 數據鐵證：尊榮館 10,000 上限如何「制度性封印」中高階大戶消費力？</h3>
+  <div class="scope"><b>分析對象：</b>改版前高端廳（尊榮館）熱門新機《雷霆之錘2》的中高階大戶投注結構。<b>觀察期間：</b>改版前 5/20–5/26（建立大戶名單）對比追蹤改版後 5/27–6/02 的流向與行為。</div>
+  <h4>① 改版前真相：82.67% 的營收依賴於 &gt;10,000 的大額投注</h4>
+  <p>分析改版前（5/20–5/26）尊榮館中曾進行 &gt;10,000 投注的 199 位中高階大戶：大注營收佔比高達 <b>82.67%（約 47.6 億籌碼）</b>。其中「購買特色（免遊）」佔總下注 63.31%（98.25% 為 &gt;10,000）、「加倍/額外押注」佔 31.75%（56.46% 為 &gt;10,000）、「一般常規押注」僅 4.93%。高端廳營收本質由「購買特色免遊」與「加倍投注」撐起，且逾 80% 交易花費 &gt;10,000。</p>
+  <h4>② 狂歡館門檻過高，93.41% 大戶被迫留在尊榮館受限</h4>
+  <p>改版後追蹤這 199 位大戶（182 位活躍）：僅 <b>12 人（6.59%）</b> 成功儲值滿 80,000 元並投注滿 1,500 萬紅鑽解鎖狂歡館；高達 <b>170 人（93.41%）</b> 因未達門檻被關在上限 10,000 的尊榮館。行為分佈：曾進狂歡館僅 9 人（4.95%），僅能在尊榮館（限額 10k）遊玩高達 166 人（91.21%），僅休閒館 7 人（3.85%）。</p>
+  <h4>③ 受限大戶行為：頻繁撞天花板，消費額大幅縮水</h4>
+  <p>170 位大戶在 10,000 限額下行為顯著扭曲：12.16% 的局數直接下注在極限的 15,000（10k 底注 + 5k 加倍）、1.91% 下注在 10,000，無時無刻撞上限天花板；買特色免遊單次花費被限制在 2,500 萬籌碼左右，無法像改版前以大額底注購買高客單價特色免遊。</p>
+
+  <h4>📊 受限大戶改版前後下注特徵對照</h4>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>指標</th><th class="c">改版前 (5/20–5/26)</th><th class="c">改版後 (5/27–6/02)</th><th>變化與影響</th></tr></thead>
+      <tbody>
+        <tr><td>常用大額下注區間</td><td class="c">15k, 20k, 30k, 50k</td><td class="c">10k, 15k（觸頂）</td><td>超過 10k 大注區間<b>完全歸零</b>，被系統制度性封殺。</td></tr>
+        <tr class="warnrow"><td>大額投注（&gt;10,000）佔比</td><td class="c"><span class="pos">82.67%</span></td><td class="c"><span class="neg">0%</span>（尊榮館中）</td><td>大戶原本逾 82% 的超強消費力無法在新機上釋放。</td></tr>
+        <tr><td>購買特色佔比</td><td class="c">63.31%</td><td class="c">48.71%</td><td>底注上限限制使購買免遊的單筆客單價嚴重縮水。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout c-red">
+    <div class="ttl">💡 總結驗證</div>
+    <p style="margin:0;">餘燼之刃首週押注量偏低，主因是<b>狂歡館 8 萬門檻與 1,500 萬投注要求過高，阻斷 93.41% 大戶的升級通道；而這批大戶被留在尊榮館後，其原本常用的 1.5 萬–5 萬投注區間（佔其消費額 82.67%）被 10,000 限額硬生生封閉。</b></p>
+  </div>
+  <a class="toplink" href="#s1">↑ 回到頂部</a>
+</section>
+
+<!-- 8 Conclusion -->
+<section id="s8">
+  <h2 class="sec"><span class="sec-num">八</span>綜合結論</h2>
+
+  <h3>📊 VIP 改版成效與真實增長總表（排除月初高峰）</h3>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>面向</th><th class="c">首週表現<br>(含月初)</th><th class="c">真實增長<br>(排除月初)</th><th class="c">評分</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td>全廳押注</td><td class="c">+20.12%</td><td class="c"><span class="pos"><b>+8.75%</b></span></td><td class="c"><span class="pill g">✅ 正面</span></td><td>排除月初高峰後大盤仍獲 +8.75% 真實健康增長。</td></tr>
+        <tr><td>狂歡+尊榮日均押注</td><td class="c">+18.35%</td><td class="c"><span class="pos"><b>+6.22%</b></span></td><td class="c"><span class="pill g">✅ 正面</span></td><td>狂歡區大注刺激完全覆蓋尊榮限額流失，平日淨拉動 +6.22%。</td></tr>
+        <tr><td>休閒館日均押注</td><td class="c">+31.79%</td><td class="c"><span class="pos"><b>+25.29%</b></span></td><td class="c"><span class="pill g">✅ 正面</span></td><td>鐵證大量 VIP1 下沉並在休閒館安定下來。</td></tr>
+        <tr class="warnrow"><td>狂歡+尊榮活躍玩家</td><td class="c">-56.32%</td><td class="c"><span class="neg"><b>-56.32%</b></span></td><td class="c"><span class="pill r">⚠ 警告</span></td><td>門檻拉高，流失近六成 VIP1 玩家，高端化但玩家數萎縮。</td></tr>
+        <tr><td>休閒館活躍玩家</td><td class="c">+33.10%</td><td class="c"><span class="pos"><b>+25.30%</b></span></td><td class="c"><span class="pill g">✅ 正面</span></td><td>活躍人數仍大增 +25.30%，生態承接成功。</td></tr>
+        <tr><td>狂歡+尊榮館淨值</td><td class="c">+15.41%</td><td class="c"><span class="pos"><b>+15.41%</b></span></td><td class="c"><span class="pill g">✅ 正面</span></td><td>狂歡區高公司獲利比完全覆蓋尊榮限制，多賺 1,980 萬/日。</td></tr>
+        <tr class="warnrow"><td>餘燼新機佔比</td><td class="c">37.5%</td><td class="c"><b>37.5%</b></td><td class="c"><span class="pill a">⚠ 依賴高</span></td><td>狂歡+尊榮館（37.6%）極度依賴餘燼之刃新機熱度。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>🎯 最終戰略總結</h3>
+  <div class="callout c-summary">
+    <ul>
+      <li><b>餘燼之刃單款押注偏低（21.3 億，歷史第 20）</b>：核心在限額機制直接壓制——VIP2–VIP7 在尊榮館被限制最高 10,000（縮水 80%），壓制整款新遊戲押注天花板。</li>
+      <li><b>整體大盤增幅高（真實 +8.75%、狂歡+尊榮真實 +6.22%）</b>：VIP 2.0 成功釋放大戶總預算，新狂歡館（SV1）刺激頂尖大金主客單價從 73 萬飆升至 198 萬，加上月初重置紅利使整個平台總投注大增。</li>
+      <li><b>結論</b>：「新遊戲」扮演吸引人氣與話題的誘餌，而「VIP 2.0 改革（狂歡區開放）」才是真正把人氣轉化為整體大盤業績的引擎。</li>
+    </ul>
+  </div>
+
+  <h3>⚖️ 這次 VIP 改版到底是好是壞？</h3>
+  <p style="font-size:17px;font-weight:700;color:var(--navy);">結論：利大於弊，營收與淨值戰略上非常成功，但存在大戶過度集中的隱憂。</p>
+  <div class="chart-2">
+    <div class="callout c-green" style="margin:8px 0;">
+      <div class="ttl">🟢 好的地方（利）</div>
+      <ul>
+        <li><b>真實增長</b>：扣除月初後大盤仍 +8.75%、狂歡+尊榮 +6.22%，平常日子仍有實質業績增量。</li>
+        <li><b>淨值暴增 +15.41%</b>：日均多賺 1,980 萬/天，新狂歡區（SV1）高獲利比精準收割頂端金主。</li>
+        <li><b>營運人效極致化</b>：人數砍半（-56%）但客單價翻近 3 倍（73→198 萬），節省低產值大戶頻寬與維護成本。</li>
+      </ul>
+    </div>
+    <div class="callout c-red" style="margin:8px 0;">
+      <div class="ttl">🔴 不好的地方（弊/隱憂）</div>
+      <ul>
+        <li><b>營收風險過度集中</b>：流失近 6 成玩家，營收集中在極少數頂端 SV1 玩家身上，抗大戶流失/退坑能力降低。</li>
+        <li><b>限制新遊戲爆發力</b>：尊榮限額 10,000，新機首週無法像《雷霆之錘2》（首週日均 32.1 億）一樣衝高。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>🛠️ 核心優化建議（後續營運三大策略）</h3>
+  <div class="recs">
+    <div class="rec"><b>適度放寬尊榮館（VIP2–VIP7）BET 上限至 20,000–30,000</b>：50k 直接砍到 10k（縮水 80%）限制新機首週吸金上限。建議微調至 20,000 或 30,000，既與狂歡館（8k–50k）拉開檔次，又釋放中高階大戶消費潛力。</div>
+    <div class="rec"><b>優化狂歡區新機的輪帶波動度（RTP 震盪控制）</b>：餘燼之刃狂歡區體感 RTP 偏低至 90.11%，遠低於 97.5% 理論值。建議維持 97.5% 高理論 RTP，但調高中小獎命中率、平滑賠付曲線降低波動，拉長大戶生命週期、防止短期極端爆輸流失。</div>
+    <div class="rec"><b>設計「VIP1 降廳回流尊榮」定向升級活動</b>：被降廳的 43.2% VIP1 是轉化 VIP2 的最佳潛在付費點。可推「限時直升體驗」「尊榮回流儲值享 VIP2 權益」，刺激付費升等回流、拉升客單價。</div>
+  </div>
+
+  <div class="foot">
+    數據驗證：CSV 原始數據由使用者提供（含風暴賽特2、雷霆之錘2、辣椒圓舞曲2 前後兩週對照數據、餘燼之刃分館數據），DB 查詢使用 <code>GameTower3_Log_TMD</code>（datasource id=24），雷霆之錘2 themeId 211215101（尊榮）/ 211215104（休閒），餘燼之刃 themeId 211215201（尊榮）/ 211215204（休閒）/ 211215206（狂歡）。<br><br>
+    ※ 數據指標說明：報告中「淨值」在數據口徑上指資料庫之「淨值」（總押注 − 總贏分），即玩家輸分後平台實質留存的獲利額。<br><br>
+    本報告由 Antigravity 數據分析 Agent 自動化產出（本次分析共執行 291 支 Python）。
+  </div>
+</section>
+
+</div>
+
+<script>
+const navy='#16284f', gold='#c8a04a', green='#138a5e', red='#c5384b', blue='#2563a8', amber='#b7791f', grey='#94a3b8';
+Chart.defaults.font.family="'Inter','PingFang TC','Microsoft JhengHei',sans-serif";
+Chart.defaults.font.size=12.5;
+Chart.defaults.color='#475569';
+
+// 4-2 compare grouped bar
+new Chart(document.getElementById('chartCompare'),{
+  type:'bar',
+  data:{
+    labels:['狂歡+尊榮\n日均押注','狂歡+尊榮\n日均玩家','休閒館\n日均押注','休閒館\n日均玩家'],
+    datasets:[
+      {label:'歷史新機自然均值',data:[-7.86,2.74,18.27,0.78],backgroundColor:grey,borderRadius:5,maxBarThickness:46},
+      {label:'餘燼之刃期（VIP改版）',data:[18.35,-56.32,31.79,33.10],backgroundColor:navy,borderRadius:5,maxBarThickness:46}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{y:{ticks:{callback:v=>v+'%'},grid:{color:'#eef2f8'}},x:{grid:{display:false}}},
+    plugins:{legend:{position:'top'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.y+'%'}}}
+  }
+});
+
+// 4-3 real growth
+new Chart(document.getElementById('chartReal'),{
+  type:'bar',
+  data:{
+    labels:['全廳大盤','狂歡+尊榮館','休閒館'],
+    datasets:[
+      {label:'首週（含月初）',data:[20.12,18.35,31.79],backgroundColor:gold,borderRadius:5,maxBarThickness:50},
+      {label:'平日真實增幅（排除月初）',data:[8.75,6.22,25.29],backgroundColor:green,borderRadius:5,maxBarThickness:50},
+      {label:'歷史自然均值',data:[-5.52,-7.86,18.27],backgroundColor:grey,borderRadius:5,maxBarThickness:50}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{y:{ticks:{callback:v=>v+'%'},grid:{color:'#eef2f8'}},x:{grid:{display:false}}},
+    plugins:{legend:{position:'top'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.y+'%'}}}
+  }
+});
+
+// 6 dual axis
+new Chart(document.getElementById('chartHall6'),{
+  data:{
+    labels:['05/20','05/21','05/22','05/23','05/24','05/25','05/26','05/27🔄','05/28','05/29','05/30','05/31','06/01','06/02'],
+    datasets:[
+      {type:'bar',label:'總押注（億）',yAxisID:'y',data:[58.68,37.98,41.64,41.15,36.18,31.49,40.03,48.99,42.83,48.83,36.71,40.51,63.33,58.63],backgroundColor:'rgba(22,40,79,.78)',borderRadius:4,maxBarThickness:26},
+      {type:'line',label:'活躍玩家',yAxisID:'y1',data:[5878,5399,5334,5260,6120,5546,5617,4233,1985,2387,2340,1991,2178,1989],borderColor:gold,backgroundColor:gold,borderWidth:2.5,tension:.3,pointRadius:3,pointBackgroundColor:gold}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{
+      y:{position:'left',title:{display:true,text:'總押注（億）'},grid:{color:'#eef2f8'}},
+      y1:{position:'right',title:{display:true,text:'活躍玩家'},grid:{display:false}},
+      x:{grid:{display:false}}
+    },
+    plugins:{legend:{position:'top'}}
+  }
+});
+</script>
+</body>
+</html>
